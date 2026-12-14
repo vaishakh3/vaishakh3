@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#181323">
+<title>Riffglass in motion · Vaishakh Suresh</title>
+<style>
+:root{color-scheme:dark;--paper:#181323;--text:#fff9f1;--muted:#d3c5de;--accent:#dafa80;--edge:#594764}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{width:min(960px,100% - 36px);margin:auto;padding:32px 0 44px}
+nav{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+a{color:var(--accent);text-underline-offset:4px}
+h1{font-size:clamp(2.5rem,7vw,5rem);line-height:1;letter-spacing:-.07em;margin:32px 0 10px}
+p{margin:0 0 20px;color:var(--muted)}
+.viewer{border:1px solid var(--edge);background:#110e19}
+.scenes{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+button{font:inherit;color:var(--text);background:#251d31;border:1px solid var(--edge);min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{background:#372a46}
+button[aria-pressed=true]{background:var(--accent);color:#181323;border-color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+video{width:100%;display:block;aspect-ratio:16 / 9;object-fit:contain;background:#100d17}
+.transport[hidden]{display:none}
+.transport{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border-top:1px solid var(--edge)}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--accent);cursor:ew-resize}
+output{font:14px ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:480px){.transport{gap:8px;grid-template-columns:76px minmax(0,1fr) auto}.transport button{padding:0 8px}output{font-size:12px}.scenes,.transport{padding:8px}}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Related links">
+<a href="https://github.com/vaishakh3">← Vaishakh Suresh</a>
+<a href="https://github.com/vaishakh3/riffglass">Riffglass repository ↗</a>
+</nav>
+<h1>Riffglass in motion</h1>
+<p>Pick a scene. Drag the timeline or use the arrow keys to scrub through the render.</p>
+<section class="viewer" aria-label="Riffglass scene player">
+<div class="scenes" role="group" aria-label="Scenes">
+<button type="button" data-scene="signal" aria-pressed="true">Kinetic Signal</button>
+<button type="button" data-scene="rally" aria-pressed="false">Rover Rally</button>
+</div>
+<video id="scene" controls playsinline preload="metadata" poster="signal.webp" src="signal.mp4" aria-label="Kinetic Signal render"></video>
+<div class="transport" hidden>
+<button type="button" id="play" disabled>Play</button>
+<input id="timeline" type="range" min="0" max="0" step="0.01" value="0" aria-label="Scene timeline" disabled>
+<output id="time" for="timeline">0.00 s</output>
+</div>
+</section>
+<footer>
+<a id="source" href="https://github.com/vaishakh3/riffglass#open-studio">Open Studio guide ↗</a>
+<a href="https://github.com/vaishakh3/riffglass#run-the-demo-rover-rally">Run Rover Rally locally ↗</a>
+</footer>
+</main>
+<script>
+const video = document.querySelector('#scene');
+const play = document.querySelector('#play');
+const timeline = document.querySelector('#timeline');
+const time = document.querySelector('#time');
+const source = document.querySelector('#source');
+const buttons = [...document.querySelectorAll('[data-scene]')];
+const scenes = {
+  signal: {title: 'Kinetic Signal', href: 'https://github.com/vaishakh3/riffglass#open-studio', label: 'Open Studio guide'},
+  rally: {title: 'Rover Rally', href: 'https://github.com/vaishakh3/riffglass/tree/main/templates/rover-rally', label: 'Rover Rally source'}
+};
+
+function showTime() {
+  timeline.value = video.currentTime;
+  time.value = video.currentTime.toFixed(2) + ' s';
+}
+
+function setReady(ready) {
+  play.disabled = !ready;
+  timeline.disabled = !ready;
+  timeline.max = ready ? video.duration : 0;
+  showTime();
+}
+
+video.addEventListener('loadedmetadata', () => setReady(true));
+video.addEventListener('timeupdate', showTime);
+video.addEventListener('play', () => { play.textContent = 'Pause'; });
+video.addEventListener('pause', () => { play.textContent = 'Play'; });
+video.addEventListener('ended', () => { play.textContent = 'Replay'; });
+play.addEventListener('click', () => {
+  if (video.paused) video.play().catch(() => { play.textContent = 'Play'; });
+  else video.pause();
+});
+timeline.addEventListener('input', () => {
+  video.pause();
+  video.currentTime = timeline.valueAsNumber;
+  showTime();
+});
+
+for (const button of buttons) {
+  button.addEventListener('click', () => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    const key = button.dataset.scene;
+    const scene = scenes[key];
+    for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+    video.pause();
+    video.poster = key + '.webp';
+    video.src = key + '.mp4';
+    video.setAttribute('aria-label', scene.title + ' render');
+    source.href = scene.href;
+    source.textContent = scene.label + " ↗";
+    setReady(false);
+  });
+}
+
+video.controls = false;
+document.querySelector('.transport').hidden = false;
+if (video.readyState >= HTMLMediaElement.HAVE_METADATA) setReady(true);
+</script>
+</body>
+</html>
