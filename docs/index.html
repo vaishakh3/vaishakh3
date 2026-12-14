@@ -91,6 +91,7 @@ play.addEventListener('click', () => {
 timeline.addEventListener('input', () => {
   video.pause();
   video.currentTime = timeline.valueAsNumber;
+  play.textContent = "Play";
   showTime();
 });
 
@@ -103,6 +104,7 @@ for (const button of buttons) {
     video.pause();
     video.poster = key + '.webp';
     video.src = key + '.mp4';
+    play.textContent = "Play";
     video.setAttribute('aria-label', scene.title + ' render');
     source.href = scene.href;
     source.textContent = scene.label + " ↗";
