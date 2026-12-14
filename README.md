@@ -9,8 +9,10 @@ I build tools for creating 3D scenes and video, and web apps for everyday life i
 
 [Riffglass](https://github.com/vaishakh3/riffglass) is a typed language for making 3D assets, browser games, and films from the same source.
 
+**[Open the interactive scene viewer ↗](https://vaishakh3.github.io/vaishakh3/)** · switch scenes, play, pause, or drag through the frames.
+
 <details>
-<summary><strong>▶ Rover Rally</strong> · see a race checkpoint</summary>
+<summary><strong>Rover Rally</strong> · see a race checkpoint</summary>
 
 ![A green rover drives through a checkpoint at sunset](./assets/rover-rally-preview.gif)
 
@@ -19,7 +21,7 @@ The race emits a checkpoint event that the film uses as a cue to cut. [Run Rover
 </details>
 
 <details>
-<summary><strong>▶ Riffglass Studio</strong> · see the scene editor in action</summary>
+<summary><strong>Riffglass Studio</strong> · see the scene editor in action</summary>
 
 ![Riffglass Studio previews Kinetic Signal with a shot timeline and inspector](./assets/riffglass-studio-preview.gif)
 
